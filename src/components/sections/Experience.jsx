@@ -17,17 +17,20 @@ const items = [
     active: true,
   },
   {
-    company: "Megaminds Tech Private Limited",
-    role: "Full Stack Developer · Angular & .NET",
+    company: "MegaMinds Tech Private Limited",
+    role: "Full Stack Developer (Angular & .NET)",
     period: "May 2025 - April 2026",
     location: "Surat, India",
     highlights: [
-      "Developed and maintained Angular screens and 30+ ASP.NET Core REST APIs for PilotBird, an insurance analytics platform serving the US, UK, and Canada.",
-      "Focused on the Utility and Workbench modules, including frontend-backend integration.",
-      "Implemented customer-data processing, verification, and publishing workflows, including review screens.",
-      "Investigated application issues and supported production fixes while collaborating with a five-developer team, Team Lead, and Project Manager.",
+      "Developed and maintained 30+ RESTful APIs using ASP.NET Core Web API and built frontend features using Angular.",
+      "Integrated frontend components with backend APIs to display claimant data and insurance claim details.",
+      "Integrated GCP-based data pipelines to receive and process claimant data within the platform.",
+      "Developed Utility and Workbench modules, including review and verification screens to support data validation and claims processing.",
+      "Identified and resolved application issues, fixed bugs, and delivered production enhancements.",
+      "Maintained existing features and implemented enhancements to improve application performance and reliability.",
+      "Collaborated with five developers, a Team Lead, and a Project Manager to deliver project requirements.",
     ],
-    tags: ["Angular", "ASP.NET Core Web API", "SQL Server"],
+    tags: ["Angular", "ASP.NET Core Web API", "C#", "SQL Server", "Docker", "Google Cloud Platform (GCP)", "Microsoft Azure"],
   },
   {
     company: "Freelance · Atual Trader",
@@ -75,75 +78,100 @@ export function Experience() {
         <SectionHeader index="03" title="Experience" subtitle="// career history" />
 
         <div className="mt-12 md:mt-16 relative">
+          {/* Timeline Line - Mobile: left side, Desktop: centered */}
           <div className="absolute left-3 md:left-1/2 top-0 bottom-0 w-px bg-border md:-translate-x-1/2" />
 
-          <div className="space-y-8 md:space-y-12">
+          <div className="space-y-10 md:space-y-16">
             {items.map((item, i) => (
-              <motion.div
+              <div
                 key={item.company}
-                initial={{ opacity: 0, y: 30 }}
-                whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true }}
-                transition={{ duration: 0.6, delay: i * 0.1 }}
-                className={`relative pl-10 md:pl-0 md:grid md:grid-cols-2 md:gap-8 lg:gap-12 ${
-                  i % 2 === 0 ? "" : "md:[&>*:first-child]:order-2"
+                className={`relative md:grid md:grid-cols-2 md:gap-8 lg:gap-16 ${
+                  i % 2 === 0 ? "" : "md:grid-flow-col-dense"
                 }`}
               >
-                {/* Node */}
-                <div className="absolute left-3 md:left-1/2 top-1.5 md:top-2 -translate-x-1/2 z-10">
+                {/* Empty spacer for alternating layout */}
+                {i % 2 !== 0 && <div className="hidden md:block" />}
+
+                {/* Timeline Node/Dot */}
+                <div className="absolute left-3 md:left-1/2 top-6 md:top-8 -translate-x-1/2 z-10">
                   <div
-                    className={`size-2 md:size-3 rounded-full ${
-                      item.active ? "bg-glow shadow-[0_0_12px_var(--color-glow)]" : "bg-border"
+                    className={`size-3 md:size-4 rounded-full ${
+                      item.active ? "bg-glow shadow-[0_0_16px_var(--color-glow)]" : "bg-border"
                     }`}
                   />
                   {item.active && (
-                    <div className="absolute inset-0 size-2 md:size-3 rounded-full bg-glow animate-ping opacity-50" />
+                    <div className="absolute inset-0 size-3 md:size-4 rounded-full bg-glow animate-ping opacity-50" />
                   )}
                 </div>
 
-                {/* Card */}
-                <div
-                  className={`glass p-4 md:p-5 lg:p-6 hover:border-glow/40 transition-all ${
-                    i % 2 === 0 ? "md:mr-4 lg:mr-8" : "md:ml-4 lg:ml-8"
+                {/* Experience Card */}
+                <motion.div
+                  initial={{ opacity: 0, y: 30 }}
+                  whileInView={{ opacity: 1, y: 0 }}
+                  viewport={{ once: true, margin: "-100px" }}
+                  transition={{ duration: 0.6, delay: i * 0.1 }}
+                  className={`relative pl-10 md:pl-0 ${
+                    i % 2 === 0 ? "md:mr-auto md:pr-0 md:text-left" : "md:ml-auto md:pl-0 md:text-left"
                   }`}
                 >
-                  <div className="flex items-center justify-between mb-2 md:mb-3 flex-wrap gap-2">
-                    <span className="font-mono text-[9px] md:text-[10px] text-glow uppercase tracking-widest">
-                      {item.period}
-                    </span>
-                    {item.active && (
-                      <span className="font-mono text-[8px] md:text-[9px] px-1.5 md:px-2 py-0.5 bg-glow/10 text-glow border border-glow/30 uppercase tracking-widest">
-                        Current
+                  <div className="glass p-5 md:p-6 lg:p-7 hover:border-glow/40 transition-all duration-300 hover:shadow-lg hover:shadow-glow/5">
+                    {/* Header: Period + Current Badge */}
+                    <div className="flex items-center justify-between mb-3 md:mb-4 flex-wrap gap-2">
+                      <span className="font-mono text-[10px] md:text-xs text-glow uppercase tracking-widest">
+                        {item.period}
                       </span>
-                    )}
-                  </div>
-                  <h3 className="text-base md:text-lg lg:text-xl font-medium text-foreground">{item.company}</h3>
-                  <p className="text-xs md:text-sm text-muted-foreground mt-1 font-mono">{item.role}</p>
-                  {item.location && (
-                    <p className="text-[10px] md:text-xs text-muted-foreground mt-2">{item.location}</p>
-                  )}
-                  <ul className="mt-3 md:mt-4 space-y-2 text-xs md:text-sm text-muted-foreground leading-relaxed">
-                    {item.highlights.map((highlight) => (
-                      <li key={highlight} className="flex gap-2">
-                        <span className="text-glow" aria-hidden="true">•</span>
-                        <span>{highlight}</span>
-                      </li>
-                    ))}
-                  </ul>
-                  <div className="mt-3 md:mt-4 flex flex-wrap gap-1.5 md:gap-2">
-                    {item.tags.map((t) => (
-                      <span
-                        key={t}
-                        className="px-1.5 md:px-2 py-0.5 text-[8px] md:text-[10px] font-mono text-muted-foreground border border-border"
-                      >
-                        {t}
-                      </span>
-                    ))}
-                  </div>
-                </div>
+                      {item.active && (
+                        <span className="font-mono text-[9px] md:text-[10px] px-2 md:px-3 py-1 bg-glow/10 text-glow border border-glow/30 uppercase tracking-widest">
+                          Current
+                        </span>
+                      )}
+                    </div>
 
-                <div className="hidden md:block" />
-              </motion.div>
+                    {/* Company Name */}
+                    <h3 className="text-lg md:text-xl lg:text-2xl font-medium text-foreground leading-tight">
+                      {item.company}
+                    </h3>
+
+                    {/* Role */}
+                    <p className="text-sm md:text-base text-muted-foreground mt-2 font-mono">
+                      {item.role}
+                    </p>
+
+                    {/* Location */}
+                    {item.location && (
+                      <p className="text-xs md:text-sm text-muted-foreground/80 mt-2 flex items-center gap-1.5">
+                        <span className="inline-block w-1 h-1 bg-glow rounded-full" />
+                        {item.location}
+                      </p>
+                    )}
+
+                    {/* Highlights */}
+                    <ul className="mt-4 md:mt-5 space-y-2.5 text-sm md:text-base text-muted-foreground leading-relaxed">
+                      {item.highlights.map((highlight) => (
+                        <li key={highlight} className="flex gap-3">
+                          <span className="text-glow mt-1 flex-shrink-0">•</span>
+                          <span>{highlight}</span>
+                        </li>
+                      ))}
+                    </ul>
+
+                    {/* Technology Tags */}
+                    <div className="mt-5 md:mt-6 flex flex-wrap gap-2">
+                      {item.tags.map((t) => (
+                        <span
+                          key={t}
+                          className="px-2 md:px-3 py-1 text-[10px] md:text-xs font-mono text-muted-foreground border border-border hover:border-glow/50 hover:text-glow/80 transition-colors"
+                        >
+                          {t}
+                        </span>
+                      ))}
+                    </div>
+                  </div>
+                </motion.div>
+
+                {/* Empty spacer for alternating layout */}
+                {i % 2 === 0 && <div className="hidden md:block" />}
+              </div>
             ))}
           </div>
         </div>
