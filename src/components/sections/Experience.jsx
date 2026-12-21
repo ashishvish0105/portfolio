@@ -1,4 +1,5 @@
-import { motion } from "framer-motion";
+import { motion, useAnimation } from "framer-motion";
+import { useEffect, useRef } from "react";
 import { SectionHeader } from "./About";
 
 const items = [
@@ -71,7 +72,92 @@ const items = [
   },
 ];
 
+// TimelineDot component with scroll-triggered animation
+function TimelineDot({ isActive, cardRef, index }) {
+  const controls = useAnimation();
+  const isVisible = useRef(false);
+
+  useEffect(() => {
+    const cardElement = cardRef?.current?.[index];
+    if (!cardElement) return;
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          if (entry.isIntersecting && !isVisible.current) {
+            // Card entered viewport - start animation
+            isVisible.current = true;
+            if (isActive) {
+              controls.start({
+                scale: [1, 1.8, 1],
+                opacity: [0.7, 0, 0.7],
+                transition: {
+                  duration: 1.5,
+                  repeat: Infinity,
+                  ease: "easeOut",
+                },
+              });
+            }
+          } else if (!entry.isIntersecting && isVisible.current) {
+            // Card left viewport - stop animation
+            isVisible.current = false;
+            controls.stop();
+            controls.set({ scale: 1, opacity: 0.7 });
+          }
+        });
+      },
+      {
+        threshold: 0.3,
+        rootMargin: "0px",
+      }
+    );
+
+    observer.observe(cardElement);
+
+    return () => {
+      observer.disconnect();
+    };
+  }, [cardRef, index, controls, isActive]);
+
+  // Check for reduced motion preference
+  const prefersReducedMotion =
+    typeof window !== "undefined" &&
+    window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  if (prefersReducedMotion) {
+    return (
+      <div className="absolute left-3 md:left-1/2 top-6 md:top-8 -translate-x-1/2 z-10">
+        <div
+          className={`size-3 md:size-4 rounded-full ${
+            isActive ? "bg-glow shadow-[0_0_16px_var(--color-glow)]" : "bg-border"
+          }`}
+        />
+      </div>
+    );
+  }
+
+  return (
+    <div className="absolute left-3 md:left-1/2 top-6 md:top-8 -translate-x-1/2 z-10">
+      <div
+        className={`size-3 md:size-4 rounded-full ${
+          isActive ? "bg-glow shadow-[0_0_16px_var(--color-glow)]" : "bg-border"
+        }`}
+      />
+      {isActive && (
+        <motion.div
+          className="absolute inset-0 size-3 md:size-4 rounded-full bg-glow"
+          animate={controls}
+          initial={{ scale: 1, opacity: 0.7 }}
+        />
+      )}
+    </div>
+  );
+}
+
 export function Experience() {
+  // Create refs for each experience card
+  const cardRefs = useRef(items.map(() => null));
+
   return (
     <section id="experience" className="relative py-20 md:py-32 px-4 md:px-6 lg:px-8">
       <div className="max-w-7xl mx-auto">
@@ -82,27 +168,24 @@ export function Experience() {
           <div className="absolute left-3 md:left-1/2 top-0 bottom-0 w-px bg-border md:-translate-x-1/2" />
 
           <div className="space-y-10 md:space-y-16">
-            {items.map((item, i) => (
-              <div
-                key={item.company}
-                className={`relative md:grid md:grid-cols-2 md:gap-8 lg:gap-16 ${
-                  i % 2 === 0 ? "" : "md:grid-flow-col-dense"
-                }`}
-              >
+            {items.map((item, i) => {
+              const setCardRef = (el) => {
+                cardRefs.current[i] = el;
+              };
+
+              return (
+                <div
+                  key={item.company}
+                  ref={setCardRef}
+                  className={`relative md:grid md:grid-cols-2 md:gap-8 lg:gap-16 ${
+                    i % 2 === 0 ? "" : "md:grid-flow-col-dense"
+                  }`}
+                >
                 {/* Empty spacer for alternating layout */}
                 {i % 2 !== 0 && <div className="hidden md:block" />}
 
-                {/* Timeline Node/Dot */}
-                <div className="absolute left-3 md:left-1/2 top-6 md:top-8 -translate-x-1/2 z-10">
-                  <div
-                    className={`size-3 md:size-4 rounded-full ${
-                      item.active ? "bg-glow shadow-[0_0_16px_var(--color-glow)]" : "bg-border"
-                    }`}
-                  />
-                  {item.active && (
-                    <div className="absolute inset-0 size-3 md:size-4 rounded-full bg-glow animate-ping opacity-50" />
-                  )}
-                </div>
+                {/* Timeline Node/Dot with scroll-triggered animation */}
+                <TimelineDot isActive={item.active} cardRef={cardRefs} index={i} />
 
                 {/* Experience Card */}
                 <motion.div
@@ -172,7 +255,8 @@ export function Experience() {
                 {/* Empty spacer for alternating layout */}
                 {i % 2 === 0 && <div className="hidden md:block" />}
               </div>
-            ))}
+              );
+            })}
           </div>
         </div>
       </div>
